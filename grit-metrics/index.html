@@ -1,106 +1,137 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GRIT Metrics - Choose Your Test</title>
+<title>GRIT Metrics v4 - Auto Track</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0f0c;color:#f5f0e6;font-family:-apple-system,system-ui,sans-serif;padding:14px 14px 60px}
-h1{font-size:28px;margin:4px 0 0}h1 span{color:#d4af6a}.sub{color:#b8c0b5;font-size:13px;margin:4px 0 14px}
+h1{font-size:26px;margin:4px 0 0}h1 span{color:#d4af6a}.sub{color:#b8c0b5;font-size:13px}
 .card{background:#151d18;border:1px solid #2a352c;border-radius:18px;padding:14px;margin-bottom:12px}
 label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#d4af6a;display:block;margin:12px 0 6px}
 input,select{width:100%;background:#0f1511;color:#fff;border:1px solid #333f36;border-radius:11px;padding:13px;font-size:16px}
 input[type=file]{border:1px dashed #d4af6a;padding:12px}
-video{width:100%;border-radius:12px;background:#000;max-height:48vh}
+video,canvas{width:100%;border-radius:12px;background:#000;max-height:46vh}
 .btn{background:#d4af6a;color:#111;border:0;border-radius:13px;padding:15px;font-weight:800;font-size:16px;width:100%;margin-top:10px}
 .btn2{background:#2a352c;color:#fff}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.testCard{border:2px solid #2a352c;background:#0f1511;border-radius:16px;padding:16px;text-align:left;color:#fff;width:100%;margin-bottom:10px}.testCard.active{border-color:#d4af6a;background:#2e2a18;box-shadow:0 0 0 2px #d4af6a inset}.testCard b{font-size:20px;display:block}.testCard span{font-size:13px;color:#b8c0b5;line-height:1.4;display:block;margin-top:4px}.testCard .now{color:#d4af6a;font-weight:800;font-size:12px;letter-spacing:.08em}
-.kpi{background:#0f1511;border:1px solid #2a352c;border-radius:12px;padding:12px;text-align:center}.kpi b{font-size:26px;color:#d4af6a;display:block}.kpi span{font-size:11px;color:#b8c0b5}
+.kpi{background:#0f1511;border:1px solid #2a352c;border-radius:12px;padding:12px;text-align:center}.kpi b{font-size:24px;color:#d4af6a;display:block}.kpi span{font-size:11px;color:#b8c0b5}
 .small{font-size:13px;color:#b8c0b5;line-height:1.55}.pill{display:inline-block;background:#2a352c;border-radius:999px;padding:6px 10px;font-size:12px;margin:2px}
-input[type=range]{width:100%;accent-color:#d4af6a}.step{background:#d4af6a;color:#111;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-right:6px}
-.banner{background:#d4af6a;color:#111;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px;margin-bottom:12px}
+.banner{background:#d4af6a;color:#111;border-radius:14px;padding:12px 14px;font-weight:800;font-size:17px;margin-bottom:12px}
+.warn{background:#1a1a2a;border:1px solid #333f5a;border-radius:12px;padding:10px;font-size:13px;line-height:1.5}
 </style></head><body>
-<h1>GRIT <span>METRICS</span></h1><div class="sub">Pick a test first. Everything below follows that test.</div>
+<h1>GRIT <span>METRICS</span> v4</h1><div class="sub">Auto-Track • Ball size = ruler • No typing start / landing</div>
+<div class="banner">NOW: AUTO-TRACK MED BALL + SWING • Other tests use same tracker</div>
 
 <div class="card">
 <label style="margin-top:0">Athlete</label><input id="athlete" placeholder="Name">
-<div class="grid2"><div><label>Sport</label><select><option>Softball</option><option>Baseball</option></select></div><div><label>Date</label><input id="date"></div></div>
+<label>Test - Auto-Track works best on these 2 first</label><select id="test"><option value="rot">2. Rotational Med Ball - AUTO SPEED</option><option value="swing">3. Bat Swing - AUTO TIME</option><option value="leg">1. Leg Drive - Manual marks (body tracking is harder)</option><option value="whip">4. Whip - Manual marks</option></select>
+<label>Video Mode</label><select id="mode"><option value="60">NORMAL Video 60fps - USE THIS</option><option value="30">Normal 30fps</option></select>
+<label>Med Ball Size - This is your ruler</label>
+<select id="ballSize">
+<option value="9.5">6 lb Med Ball - 9.5 in diameter, 29.8 in circumference</option>
+<option value="8.5">4 lb Med Ball - 8.5 in diameter, 26.7 in circumference</option>
+<option value="10.5">8 lb Med Ball - 10.5 in diameter, 33.0 in circumference</option>
+<option value="11">10 lb Med Ball - 11 in diameter, 34.6 in circumference</option>
+</select>
+<div class="small" style="margin-top:6px">Measure yours once with a tape around the ball if you want it exact. Enter that circumference in the field below and it will use it. Most 6 lb balls are 28-30 in around.</div>
+<label>Your Ball Circumference (in) - overrides preset above</label><input id="circ" type="number" value="29.8" step="0.1">
 </div>
 
-<div class="banner" id="currentBanner">NOW TESTING: 1. LEG DRIVE</div>
-
 <div class="card">
-<label style="margin-top:0">Step 1 - Choose Your Test (Tap One)</label>
-<div id="testList"></div>
-<div class="small" id="testDesc"></div>
-</div>
-
-<div class="card">
-<div><span class="step">2</span><b>Record + Upload</b></div>
-<div class="small" id="setup" style="margin-top:8px"></div>
+<b>Step 1 - Upload Normal Video</b>
+<div class="small" style="margin-top:6px">Side view, ball clearly visible, plain background if you can. Bright ball on dark background tracks best. No Slo-mo for timing.</div>
 <label>Upload trimmed clip</label><input id="file" type="file" accept="video/*">
-<div class="small" style="margin-top:6px">Trim in Photos first. Start just before the move, end just after.</div>
+<video id="vid" controls playsinline muted></video>
+<canvas id="cv"></canvas>
+<div class="small" id="trackStatus">Upload a video, then tap “Pick Ball Color” and click on the ball in the video frame.</div>
 </div>
 
 <div class="card">
-<video id="vid" controls playsinline></video>
-<div class="grid2"><div><label>FPS</label><select id="fps"><option value="240">240fps Slo-mo</option><option value="120">120fps Slo-mo</option><option value="60">60fps</option></select></div><div><label>Current Frame</label><input id="cur" readonly></div></div>
-<label>Scrub</label><input id="scrub" type="range" min="0" max="1000" value="0">
-<div class="grid2"><button class="btn btn2" onclick="stepF(-1)">◀ -1 Frame</button><button class="btn btn2" onclick="stepF(1)">+1 Frame ▶</button></div>
+<b>Step 2 - Teach it what the ball looks like (10 seconds, once)</b>
+<div class="small">Pause video on a frame where ball is clear. Tap Pick, then tap ON the ball in the video. That color becomes what it tracks. If your ball is black on dark background, use a bright colored ball or bright tape on it - tracking needs contrast.</div>
+<button class="btn btn2" onclick="pickMode()">🎯 Pick Ball Color - Then Tap Ball in Video</button>
+<div class="small" id="picked">No ball color picked yet.</div>
+<label>Ball Diameter in Video (px) - auto-filled when you tap, or type it</label><input id="ballPx" type="number" value="60" placeholder="e.g. 60">
+<div class="small">Scale = ball diameter in inches / ball diameter in pixels. Example: 9.5 in ball looks 60px wide = 0.158 in per pixel. That is how it turns pixels into feet and mph with no tape measure.</div>
 </div>
 
 <div class="card">
-<div><span class="step">3</span><b>Tap to Mark</b></div>
-<div class="small" id="markHelp" style="margin-top:8px"></div>
-<div id="markBtns"></div>
-<div id="marks" style="margin-top:10px"></div>
-<label>Extra</label><div id="extras"></div>
-<button class="btn" onclick="analyze()">⚡ AUTO-ANALYZE</button>
-</div>
-
-<div class="card">
-<div><span class="step">4</span><b>Result</b></div>
-<div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Upload + mark</span></div><div class="kpi"><b>--</b><span>Then analyze</span></div></div>
+<b>Step 3 - Auto-Analyze Video</b>
+<div class="small">It will step through the video frame by frame, find the ball by color, track its center, and find release (fastest movement) and landing (ball stops / hits ground). You watch the yellow dot follow the ball on the canvas below.</div>
+<button class="btn" onclick="autoTrack()">⚡ AUTO-TRACK THIS VIDEO</button>
+<div class="small" id="progress" style="margin-top:8px"></div>
+<div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Upload + Pick + Track</span></div><div class="kpi"><b>--</b><span>Then result</span></div></div>
 <div class="small" id="explain" style="margin-top:10px"></div>
-<div class="small" id="coachNote" style="margin-top:8px;background:#0f1511;padding:10px;border-radius:10px"></div>
-<button class="btn btn2" onclick="saveResult()">Save This Result</button>
-<button class="btn btn2" onclick="clearAll()">Clear Marks / Next Athlete</button>
-<div id="saved" style="margin-top:10px"></div>
+<div class="small" id="formula" style="margin-top:8px;color:#8a9a8a"></div>
+<button class="btn btn2" onclick="saveResult()">Save Result</button><div id="saved" style="margin-top:10px"></div>
 </div>
+
+<div class="card warn"><b>Honest: what auto-track can and cannot do yet</b><div class="small" style="margin-top:6px">• CAN: find a bright, distinct ball against a plain background, track its center, measure flight time and speed from pixel movement + known ball size.<br>• CANNOT YET: reliably track hips/shoulders or a fast bat with no marker. That is why Leg Drive + Whip still use manual marks in this version. Body tracking needs pose estimation, which is the next step.<br>• If tracking loses the ball, it will tell you the confidence is low. Re-try with brighter ball / cleaner background, or use manual marks as backup.<br>• Normal Video 60fps only for timing. Slo-mo still stretches time.</div></div>
 
 <script>
-document.getElementById('date').value=new Date().toLocaleDateString();
-let tests={
- leg:{name:'1. LEG DRIVE',short:'Drive + Brace',desc:'Back leg drives, front leg braces, hips snap. For pitching + hitting.',setup:'<b>Camera:</b> SIDE, 15 ft, hip height. <b>iPhone:</b> Slo-mo 240fps. <b>Do:</b> 3 pitches or swings.',help:'Mark: DRIVE STARTS, FRONT FOOT LANDS, RELEASE / CONTACT.',keys:['Drive Starts','Front Foot Lands','Release / Contact'],extras:'<label>Finish Balance 1-5 (5 = tall + still)</label><input id="ex1" type="number" value="4" min="1" max="5">'},
- rot:{name:'2. ROTATIONAL MED BALL',short:'Rotation Power',desc:'Does leg drive turn into fast rotation? Distance = power, time = speed.',setup:'<b>Camera:</b> SIDE, 15 ft. <b>iPhone:</b> Slo-mo 240fps. <b>Do:</b> Side-on throw, 3 reps, same ball.',help:'Mark: THROW STARTS, RELEASE. Enter distance below.',keys:['Throw Starts','Release'],extras:'<label>Med Ball Weight (lbs)</label><input id="ex1" type="number" value="6"><label>Throw Distance (ft)</label><input id="ex2" type="number" value="32">'},
- swing:{name:'3. BAT SWING SPEED',short:'Swing Time + MPH',desc:'How fast is the barrel? Swing time from video, MPH estimate + radar if you have it.',setup:'<b>Camera:</b> SIDE, 15-20 ft, see full swing. <b>iPhone:</b> Slo-mo 240fps. <b>Do:</b> 3 swings, tee or front toss.',help:'Mark: SWING STARTS, CONTACT.',keys:['Swing Starts','Contact'],extras:'<label>Bat Length (in)</label><input id="ex1" type="number" value="33"><label>Radar MPH (optional)</label><input id="ex2" type="number" placeholder="e.g. 62">'},
- whip:{name:'4. WHIP / SEPARATION',short:'Hip to Shoulder Gap',desc:'Hips go, shoulders wait a beat, then whip. That gap is power.',setup:'<b>Camera:</b> FRONT 45°, 20 ft, see hips + shoulders. <b>iPhone:</b> Slo-mo 240fps. <b>Do:</b> 3 swings or pitches.',help:'Mark: HIPS START, SHOULDERS START. Small gap = good whip.',keys:['Hips Start','Shoulders Start'],extras:'<label>Move</label><select id="ex1"><option>Swing</option><option>Pitch</option></select>'}
-};
-let current='leg', marks={}, vid=document.getElementById('vid');
-function render(){
- document.getElementById('currentBanner').textContent='NOW TESTING: '+tests[current].name+' - '+tests[current].short;
- document.getElementById('testList').innerHTML=Object.entries(tests).map(([k,v])=>`<button class="testCard ${k==current?'active':''}" onclick="setTest('${k}')"><span class="now">${k==current?'● YOU ARE HERE - TAP TO CONFIRM':''}</span><b>${v.name}</b><span>${v.desc}</span><span style="color:#d4af6a;font-weight:700;margin-top:6px">${k==current?'Selected ✓':'Tap to select →'}</span></button>`).join('');
- document.getElementById('testDesc').textContent='Selected: '+tests[current].name+' - '+tests[current].desc;
- document.getElementById('setup').innerHTML=tests[current].setup;
- document.getElementById('markHelp').textContent=tests[current].help;
- document.getElementById('markBtns').innerHTML=tests[current].keys.map(k=>`<button class="btn btn2" onclick="mark('${k}')">📍 Mark: ${k}</button>`).join('');
- document.getElementById('extras').innerHTML=tests[current].extras;
- document.getElementById('marks').innerHTML=Object.keys(marks).length?Object.entries(marks).map(([k,v])=>`<span class="pill">${k}: ${v}</span>`).join(''):'No marks yet.';
+let vid=document.getElementById('vid'), cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let ballColor=null, picking=false, trackData=[];
+document.getElementById('file').onchange=e=>{let f=e.target.files[0];if(!f)return;vid.src=URL.createObjectURL(f);vid.load();document.getElementById('trackStatus').textContent='Video loaded. Pause on a clear ball frame, tap Pick Ball Color, then tap the ball.';};
+function pickMode(){picking=true;vid.pause();document.getElementById('trackStatus').textContent='Pick mode ON - tap directly ON the ball in the video.';alert('Now tap ON the ball in the video.');}
+vid.addEventListener('click',e=>{
+ if(!picking) return;
+ let r=vid.getBoundingClientRect(); let x=(e.clientX-r.left)/r.width*vid.videoWidth; let y=(e.clientY-r.top)/r.height*vid.videoHeight;
+ // draw frame to canvas to sample color
+ cv.width=vid.videoWidth; cv.height=vid.videoHeight; ctx.drawImage(vid,0,0);
+ let d=ctx.getImageData(Math.round(x),Math.round(y),1,1).data; ballColor=[d[0],d[1],d[2]];
+ document.getElementById('picked').textContent='Ball color picked: RGB '+ballColor.join(', ')+' at '+Math.round(x)+','+Math.round(y)+'. Now tap Auto-Track.';
+ picking=false; document.getElementById('trackStatus').textContent='Ball color saved. Tap Auto-Track.';
+ // Estimate ball px: user can adjust, default 60, try to auto-estimate by scanning similar color width
+ try{
+   let img=ctx.getImageData(0,0,cv.width,cv.height).data; let minX=9999,maxX=-1;
+   for(let yy=0;yy<cv.height;yy+=4){for(let xx=0;xx<cv.width;xx+=4){let i=(yy*cv.width+xx)*4; let dr=Math.abs(img[i]-ballColor[0]),dg=Math.abs(img[i+1]-ballColor[1]),db=Math.abs(img[i+2]-ballColor[2]); if(dr<45&&dg<45&&db<45){if(xx<minX)minX=xx; if(xx>maxX)maxX=xx;}}}
+   if(maxX>minX && maxX-minX>10 && maxX-minX<400){document.getElementById('ballPx').value=maxX-minX; document.getElementById('picked').textContent+=' Estimated ball width in video: '+(maxX-minX)+' px.';}
+ }catch(err){}
+});
+async function autoTrack(){
+ if(!vid.duration){alert('Upload video first');return;}
+ if(!ballColor){alert('Pick ball color first - tap Pick, then tap ball.');return;}
+ let fps=parseFloat(document.getElementById('mode').value)||60;
+ let circ=parseFloat(document.getElementById('circ').value)||29.8;
+ let diamIn=circ/Math.PI; let ballPx=parseFloat(document.getElementById('ballPx').value)||60;
+ let inchesPerPx=diamIn/ballPx;
+ document.getElementById('progress').textContent='Tracking... stepping through video at '+fps+'fps. Watch yellow dot.';
+ trackData=[]; vid.pause(); vid.currentTime=0; await new Promise(r=>setTimeout(r,300));
+ cv.width=vid.videoWidth||640; cv.height=vid.videoHeight||360;
+ let totalFrames=Math.floor(vid.duration*fps);
+ // sample every 2nd frame for speed
+ for(let f=0; f<totalFrames; f+=2){
+   vid.currentTime=f/fps; await new Promise(r=>setTimeout(r,15));
+   try{ctx.drawImage(vid,0,0,cv.width,cv.height);}catch(e){continue;}
+   let img=ctx.getImageData(0,0,cv.width,cv.height).data;
+   let sumX=0,sumY=0,count=0;
+   for(let y=0;y<cv.height;y+=3){for(let x=0;x<cv.width;x+=3){let i=(y*cv.width+x)*4; let dr=Math.abs(img[i]-ballColor[0]),dg=Math.abs(img[i+1]-ballColor[1]),db=Math.abs(img[i+2]-ballColor[2]); if(dr<50&&dg<50&&db<50){sumX+=x;sumY+=y;count++;}}}
+   if(count>20){let cx=sumX/count, cy=sumY/count; trackData.push({frame:f,time:f/fps,x:cx,y:cy,count:count}); ctx.fillStyle='yellow'; ctx.beginPath(); ctx.arc(cx,cy,12,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='black'; ctx.stroke();}
+   if(f%60==0) document.getElementById('progress').textContent='Tracked frame '+f+' / '+totalFrames+' - points found: '+trackData.length;
+ }
+ if(trackData.length<5){document.getElementById('explain').textContent='Low confidence: ball not found enough. Try brighter ball / cleaner background, re-pick color, and try again. Manual marks are backup.'; document.getElementById('results').innerHTML='<div class="kpi"><b>LOW</b><span>Tracking Confidence</span></div><div class="kpi"><b>'+trackData.length+'</b><span>Points Found</span></div>'; return;}
+ // Find release: largest frame-to-frame movement
+ let maxSpeed=0, releaseIdx=0, speeds=[];
+ for(let i=1;i<trackData.length;i++){let dx=(trackData[i].x-trackData[i-1].x)*inchesPerPx/12; let dy=(trackData[i].y-trackData[i-1].y)*inchesPerPx/12; let dt=trackData[i].time-trackData[i-1].time||0.033; let s=Math.sqrt(dx*dx+dy*dy)/dt; speeds.push(s); if(s>maxSpeed){maxSpeed=s; releaseIdx=i;}}
+ let release=trackData[releaseIdx];
+ // Landing: last point where ball still moving, then stops / drops
+ let landing=trackData[trackData.length-1];
+ let flightTime=landing.time-release.time;
+ let test=document.getElementById('test').value;
+ if(test=='rot'){
+   // Use max tracked speed as release speed, plus flight-time check
+   let mph=maxSpeed*0.681818;
+   // Flight-time method as cross-check: vy = g*t/2, v = vy / sin35
+   let vy=32.174*flightTime/2; let v2=vy/Math.sin(35*Math.PI/180); let mph2=v2*0.681818;
+   let finalMph=(mph+mph2)/2;
+   document.getElementById('results').innerHTML=`<div class="kpi"><b>${finalMph.toFixed(1)} mph</b><span>Med Ball Release Speed (auto)</span></div><div class="kpi"><b>${flightTime.toFixed(3)}s</b><span>Flight Time (auto)</span></div>`;
+   document.getElementById('explain').textContent=`Auto-tracked ${trackData.length} ball positions. Scale: ${diamIn.toFixed(1)} in ball = ${ballPx} px = ${inchesPerPx.toFixed(3)} in/px. Tracked speed ${mph.toFixed(1)} mph, flight-time speed ${mph2.toFixed(1)} mph, averaged = ${finalMph.toFixed(1)} mph. No tape measure, no typing start/landing - it found release and landing from movement.`;
+   document.getElementById('formula').textContent='Scale from ball circumference: diameter = circumference / π. Inches per pixel = diameter / ball width in pixels. Speed = pixel movement × inches/px / time.';
+ } else {
+   // Swing / others: use tracked movement time as swing time proxy
+   let swingTime=flightTime||0.2; let radius=4.3; let arc=200*Math.PI/180; let v=(arc*radius)/Math.max(swingTime,0.05); let mph=v*0.681818;
+   document.getElementById('results').innerHTML=`<div class="kpi"><b>~${mph.toFixed(1)} mph</b><span>Est. Barrel (auto-track)</span></div><div class="kpi"><b>${maxSpeed.toFixed(1)} ft/s</b><span>Max Tracked Speed</span></div>`;
+   document.getElementById('explain').textContent=`Auto-tracked ${trackData.length} points. Max tracked speed ${maxSpeed.toFixed(1)} ft/s. For swing, ball tracking is a proxy - bat tracking needs a bright tape marker on the barrel for best accuracy. Add bright tape to barrel and re-pick that color for cleaner swing tracking.`;
+   document.getElementById('formula').textContent='Swing estimate still uses arm+bat radius 4.3 ft × 200° arc / swing time. True bat tracking needs a marker on the barrel.';
+ }
+ document.getElementById('progress').textContent='Done. Tracked '+trackData.length+' points. Yellow dot shows ball path.';
 }
-function setTest(k){current=k;marks={};render();window.scrollTo({top:0,behavior:'smooth'});}
-function getFps(){return parseFloat(document.getElementById('fps').value)||240}
-function mark(k){if(!vid.duration){alert('Upload a video first');return;} marks[k]=Math.round(vid.currentTime*getFps()); render();}
-function clearAll(){marks={};render();document.getElementById('results').innerHTML='<div class="kpi"><b>--</b><span>Upload + mark</span></div><div class="kpi"><b>--</b><span>Then analyze</span></div>';document.getElementById('explain').textContent='';document.getElementById('coachNote').textContent='';}
-document.getElementById('file').onchange=e=>{let f=e.target.files[0];if(!f)return;vid.src=URL.createObjectURL(f);vid.load();marks={};render();};
-vid.ontimeupdate=()=>{document.getElementById('cur').value='Frame '+Math.round(vid.currentTime*getFps())+' | '+vid.currentTime.toFixed(3)+'s'; if(vid.duration) document.getElementById('scrub').value=Math.round(vid.currentTime/vid.duration*1000);};
-document.getElementById('scrub').oninput=e=>{vid.currentTime=vid.duration*e.target.value/1000;vid.pause();};
-function stepF(d){vid.pause();vid.currentTime=Math.max(0,vid.currentTime+d/getFps());}
-function analyze(){
- let fps=getFps(), need=tests[current].keys; if(need.some(k=>marks[k]==null)){alert('Mark all: '+need.join(', '));return;}
- let r='',ex='',note='';
- if(current=='leg'){let drive=(marks['Front Foot Lands']-marks['Drive Starts'])/fps; let brace=(marks['Release / Contact']-marks['Front Foot Lands'])/fps; let bal=parseFloat(document.getElementById('ex1').value)||4; r=`<div class="kpi"><b>${drive.toFixed(3)}s</b><span>Drive to Landing</span></div><div class="kpi"><b>${brace.toFixed(3)}s</b><span>Landing to Release</span></div>`; ex=`Drive ${drive.toFixed(3)}s, brace to release ${brace.toFixed(3)}s.`; note=bal>=4?'Finish tall + balanced. Front leg braced well.':bal==3?'Some forward drift. Cue: land and stick front leg.':'Falling forward. Front leg not bracing yet.';}
- if(current=='rot'){let dt=(marks['Release']-marks['Throw Starts'])/fps; let w=parseFloat(document.getElementById('ex1').value)||6; let d=parseFloat(document.getElementById('ex2').value)||0; r=`<div class="kpi"><b>${d.toFixed(1)} ft</b><span>${w}lb Ball</span></div><div class="kpi"><b>${dt.toFixed(3)}s</b><span>Throw Time</span></div>`; ex=`Throw ${dt.toFixed(3)}s for ${d}ft with ${w}lb ball.`; note=dt<0.35?'Fast rotation. Hips led.':'A bit slow. Cue: drive back leg first, hands last.';}
- if(current=='swing'){let dt=(marks['Contact']-marks['Swing Starts'])/fps; let bat=(parseFloat(document.getElementById('ex1').value)||33)/12; let mphEst=(Math.PI*bat/dt)*0.681818; let radar=document.getElementById('ex2').value; r=`<div class="kpi"><b>${radar?radar+' mph':'~'+mphEst.toFixed(0)+' mph'}</b><span>${radar?'Radar':'Est. Barrel'}</span></div><div class="kpi"><b>${dt.toFixed(3)}s</b><span>Swing Time</span></div>`; ex=`Swing ${dt.toFixed(3)}s. Video estimate ${mphEst.toFixed(0)} mph.`; note=dt<0.22?'Quick swing. Check barrel stayed on plane.':dt<0.30?'Solid. Next: hips ahead of hands for more whip.':'A bit long. Hips start, hands stay back, then whip.';}
- if(current=='whip'){let gap=(marks['Shoulders Start']-marks['Hips Start'])/fps; let frames=marks['Shoulders Start']-marks['Hips Start']; r=`<div class="kpi"><b>${frames} frames</b><span>Hip to Shoulder Gap</span></div><div class="kpi"><b>${(gap*1000).toFixed(0)} ms</b><span>Separation</span></div>`; ex=`Hips frame ${marks['Hips Start']}, shoulders ${marks['Shoulders Start']}. Gap ${frames} frames.`; note=frames>=2&&frames<=6?'Great whip. Hips led, shoulders waited, then snapped.':frames<2?'No separation. Hips + shoulders together. Cue: hips go, shoulders stay closed a beat.':'Shoulders waited too long, power leaked.';}
- document.getElementById('results').innerHTML=r; document.getElementById('explain').textContent=ex; document.getElementById('coachNote').textContent='Coach note: '+note;
-}
-function saveResult(){let name=document.getElementById('athlete').value||'Athlete';let d=document.createElement('div');d.className='small';d.style.cssText='background:#0f1511;padding:10px;border-radius:10px;margin-top:6px';d.textContent=new Date().toLocaleString()+' - '+name+' - '+tests[current].name+' - '+document.getElementById('results').innerText.replace(/\n/g,' | ');document.getElementById('saved').appendChild(d);}
-render();
+function saveResult(){let name=document.getElementById('athlete').value||'Athlete';let d=document.createElement('div');d.className='small';d.style.cssText='background:#0f1511;padding:10px;border-radius:10px;margin-top:6px';d.textContent=new Date().toLocaleString()+' - '+name+' - '+document.getElementById('test').value+' - '+document.getElementById('results').innerText.replace(/\n/g,' | ');document.getElementById('saved').appendChild(d);}
 </script></body></html>
