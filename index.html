@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GRIT Metrics v25 - Zoom + Pick Precise - White + Tests Fixed</title>
+<title>GRIT Metrics v27 - Bat Path On Video - White + Tests Fixed</title>
 <style>
 *{box-sizing:border-box}html{background:#fff}body{margin:0 auto;max-width:430px;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Helvetica Neue,Arial,sans-serif;padding:16px 16px 90px;min-height:100dvh;position:relative}
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
@@ -44,22 +44,22 @@ video,canvas{width:100%;background:#111;max-height:44vh;border-radius:8px;displa
 <div class="banner" id="banner">MED BALL</div>
 <div class="card"><div class="step">Athlete</div><input id="athlete" placeholder="Athlete name"></div>
 <div class="card"><div class="step"><span>Pick Test</span><button class="whyBubble" type="button" onclick="openWhy('tests')">Why?</button></div><div id="testList" style="margin-top:10px"></div><div class="small" id="testStatus" style="margin-top:6px">Tap a test above. It will turn black when selected.</div></div>
-<div class="card"><div class="step"><span>Ruler</span><button class="whyBubble" type="button" onclick="openWhy('ruler')">Why?</button></div><div class="small" id="rulerDesc" style="margin-top:6px;color:#111"></div><div id="rulerInputs"></div></div>
-<div class="card"><div class="step"><span>Record / Upload</span></div><div class="small" id="setup" style="margin-top:6px"></div>
+<div class="card" id="rulerCard"><div class="step"><span>Ruler</span><button class="whyBubble" type="button" onclick="openWhy('ruler')">Why?</button></div><div class="small" id="rulerDesc" style="margin-top:6px;color:#111"></div><div id="rulerInputs"></div></div>
+<div class="card" id="cameraCard"><div class="step"><span>Record / Upload</span></div><div class="small" id="setup" style="margin-top:6px"></div>
 <button class="btn" type="button" onclick="openCamera()">Camera - Record in App</button>
 <div class="small" id="camStatus" style="margin-top:6px">Tap Camera. Record, stop, it drops into video below.</div>
 <video id="camPreview" autoplay muted playsinline style="display:none"></video>
 <div class="grid2" id="camControls" style="display:none"><button class="btn" type="button" onclick="startRec()">Start</button><button class="btn btn2" type="button" onclick="stopRec()">Stop</button></div>
 <div class="small" id="recTime"></div>
 <label>Or upload from Photos</label><input id="file" type="file" accept="video/*">
-<video id="vid" controls playsinline muted></video><canvas id="cv"></canvas>
+<div id="vidWrap" style="position:relative;width:100%;background:#111;border-radius:8px;overflow:hidden"><video id="vid" controls playsinline muted style="display:block;width:100%"></video><canvas id="overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas></div><canvas id="cv" style="display:none"></canvas><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn2 btnClear" type="button" onclick="toggleTrail()" id="trailBtn" style="margin-top:0">Trail: ON</button><button class="btn btn2 btnClear" type="button" onclick="clearTrail()" style="margin-top:0">Clear Trail</button></div><div class="small" id="trailStatus" style="margin-top:6px">Trail draws on top of video. Blue = found. Red X = lost.</div>
 <button class="btn btn2 btnClear" type="button" onclick="resetVideo()">Reset Video / Pick</button>
 <label>Video FPS</label><select id="fpsSel"><option value="60">60fps - iPhone Camera app</option><option value="30" selected>30fps - In-app Camera</option></select>
 </div>
-<div class="card"><div class="step"><span>Pick Color</span><button class="whyBubble" type="button" onclick="openWhy('pick')">Why?</button></div><div class="small" id="pickHelp" style="margin-top:6px"></div>
+<div class="card" id="pickCard"><div class="step"><span>Pick Color</span><button class="whyBubble" type="button" onclick="openWhy('pick')">Why?</button></div><div class="small" id="pickHelp" style="margin-top:6px"></div>
 <label>Color Match</label><input id="tol" type="range" min="25" max="70" value="38"><div class="small" id="tolVal">38 - If drifts, go to 30. If loses tape, go to 50.</div>
 <button class="btn btn2" type="button" onclick="pickMode()">Pick Color - Tap Object</button><button class="btn" type="button" onclick="openZoomPicker()">Zoom + Pick - Precise</button><div class="small" style="margin-top:6px">Use Zoom + Pick for bat tip / shoe. Much easier than tapping tiny video.</div><div id="pickConfirm" class="pickBox"><b>Picked</b><div class="small" id="picked" style="margin-top:4px;color:#111">Not picked.</div><button class="btn btn2 btnClear" type="button" onclick="resetPick()">Clear Pick - Pick Again</button></div><label id="pxLabel">Width in video (px)</label><input id="objPx" type="number" value="60"></div>
-<div class="card"><div class="step"><span>Track</span><button class="whyBubble" type="button" onclick="openWhy('result')">Why?</button></div><button class="btn" type="button" onclick="autoTrack()">Auto-Track - Follow Mode</button><div class="small" id="progress" style="margin-top:8px"></div><div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div></div><div class="small" id="explain" style="margin-top:10px"></div><div class="small" id="trackInfo" style="margin-top:6px"></div><label>Athlete name - check before save</label><input id="athlete2" placeholder="Same as above"><button class="btn btn2" type="button" onclick="saveResult()">Save</button><button class="btn btn2 btnClear" type="button" onclick="resetAll()">Reset All - Next Athlete</button><div id="saved" style="margin-top:10px"></div></div>
+<div class="card" id="trackCard"><div class="step"><span>Track</span><button class="whyBubble" type="button" onclick="openWhy('result')">Why?</button></div><button class="btn" type="button" onclick="autoTrack()">Auto-Track - Follow Mode</button><div class="small" id="progress" style="margin-top:8px"></div><div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div></div><div class="small" id="explain" style="margin-top:10px"></div><div class="small" id="batPathNote" style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;display:none"></div><div class="small" id="trackInfo" style="margin-top:6px"></div><label>Athlete name - check before save</label><input id="athlete2" placeholder="Same as above"><button class="btn btn2" type="button" onclick="saveResult()">Save</button><button class="btn btn2 btnClear" type="button" onclick="resetAll()">Reset All - Next Athlete</button><div id="saved" style="margin-top:10px"></div></div>
 
 <div id="zoomModal">
 <div style="display:flex;justify-content:space-between;align-items:center;color:#fff"><b>ZOOM + PICK - Tap the tape / ball exactly</b><button onclick="closeZoom()" style="background:#fff;color:#111;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Close</button></div>
@@ -96,6 +96,8 @@ var tests = {
   swing: {name:'SWING', short:'Barrel speed', ruler:'Bat + arm.', setup:'Side view. Tape on barrel end.', pick:'Tap tape on barrel end.', inputs:'<label>Bat (in)</label><input id="r1" type="number" value="33"><label>Arm + bat radius (ft)</label><input id="r2" type="number" value="4.3" step="0.1">', px:'Tape width (px)'},
   whip: {name:'WHIP', short:'Hip to shoulder gap', ruler:'None. Time only.', setup:'Front 45. See hips + shoulders.', pick:'Whip is manual.', inputs:'<label>Move</label><select id="r1"><option>Swing</option><option>Pitch</option></select>', px:'Not needed'}
 };
+
+function scrollToId(id){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 var current = 'rot';
 var ballColor = null;
 var picking = false;
@@ -188,7 +190,7 @@ function confirmZoomPick(){
   ballColor=[d[0],d[1],d[2]]; picking=false;
   ctx.strokeStyle='#51A7D5'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(zoomPicked.x,zoomPicked.y,28,0,Math.PI*2); ctx.stroke();
   ctx.fillStyle='#E2271A'; ctx.beginPath(); ctx.arc(zoomPicked.x,zoomPicked.y,6,0,Math.PI*2); ctx.fill();
-  showConfirm('Zoom Picked at '+Math.round(zoomPicked.x)+', '+Math.round(zoomPicked.y)+'. Precise. Now Auto-Track.');
+  showConfirm('Zoom Picked at '+Math.round(zoomPicked.x)+', '+Math.round(zoomPicked.y)+'. Precise. Now Auto-Track.'); setTimeout(function(){ scrollToId('trackCard'); }, 400);
   closeZoom();
 }
 
@@ -196,7 +198,8 @@ render(); }
 function hideConfirm(){ document.getElementById('pickConfirm').style.display='none'; }
 function showConfirm(t){ document.getElementById('pickConfirm').style.display='block'; document.getElementById('picked').textContent=t; }
 function resetPick(){ ballColor=null; hideConfirm(); document.getElementById('progress').textContent='Pick cleared.'; }
-function resetVideo(){ ballColor=null; trackData=[]; hideConfirm(); document.getElementById('file').value=''; vid.removeAttribute('src'); vid.load(); document.getElementById('progress').textContent='Video cleared.'; document.getElementById('results').innerHTML='<div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div>'; document.getElementById('explain').textContent=''; document.getElementById('trackInfo').textContent=''; }
+vid.addEventListener('seeked', function(){ if(trackData.length && trailOn) redrawTrail(); });
+function resetVideo(){ octx.clearRect(0,0,overlay.width,overlay.height); ballColor=null; trackData=[]; hideConfirm(); document.getElementById('file').value=''; vid.removeAttribute('src'); vid.load(); document.getElementById('progress').textContent='Video cleared.'; document.getElementById('results').innerHTML='<div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div>'; document.getElementById('explain').textContent=''; document.getElementById('trackInfo').textContent=''; }
 function resetAll(){ resetPick(); resetVideo(); if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; } document.getElementById('camPreview').style.display='none'; document.getElementById('camControls').style.display='none'; document.getElementById('athlete').value=''; document.getElementById('athlete2').value=''; document.getElementById('saved').innerHTML=''; window.scrollTo({top:0,behavior:'smooth'}); }
 async function openCamera(){
   try{
@@ -214,13 +217,13 @@ function startRec(){
     var blob=new Blob(chunks,{type:'video/mp4'}); vid.src=URL.createObjectURL(blob); vid.load(); hideConfirm();
     if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
     document.getElementById('camPreview').style.display='none'; document.getElementById('camControls').style.display='none';
-    document.getElementById('camStatus').textContent='Saved to video below. Now Pick Color, then Auto-Track.';
+    document.getElementById('camStatus').textContent='Saved to video below. Now Pick Color, then Auto-Track.'; setTimeout(function(){ scrollToId('pickCard'); }, 400);
     document.getElementById('fpsSel').value='30';
   };
   recorder.start(); recStart=Date.now(); document.getElementById('recTime').textContent='Recording... 0.0s'; recTimer=setInterval(function(){ document.getElementById('recTime').textContent='Recording... '+((Date.now()-recStart)/1000).toFixed(1)+'s - Tap Stop after move.'; },100);
 }
 function stopRec(){ if(recorder && recorder.state!=='inactive'){ recorder.stop(); clearInterval(recTimer); document.getElementById('recTime').textContent='Stopped. Loading...'; } }
-document.getElementById('file').onchange=function(e){ var f=e.target.files[0]; if(!f) return; vid.src=URL.createObjectURL(f); vid.load(); hideConfirm(); document.getElementById('fpsSel').value='60'; };
+document.getElementById('file').onchange=function(e){ var f=e.target.files[0]; if(!f) return; vid.src=URL.createObjectURL(f); vid.load(); hideConfirm(); document.getElementById('fpsSel').value='60'; setTimeout(function(){ scrollToId('pickCard'); }, 400); };
 function pickMode(){ if(current==='whip'){ alert('Whip is manual.'); return; } picking=true; vid.pause(); alert('Tap the object in video. Circle will show start.'); }
 vid.addEventListener('click', function(e){
   if(!picking) return;
@@ -234,11 +237,39 @@ vid.addEventListener('click', function(e){
   ctx.fillStyle='#E2271A'; ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2); ctx.fill();
   showConfirm('Picked at '+Math.round(x)+', '+Math.round(y)+'. It will follow from here.');
 });
+
+var trailOn = true;
+var overlay = document.getElementById('overlay');
+var octx = overlay.getContext('2d');
+function toggleTrail(){ trailOn = !trailOn; document.getElementById('trailBtn').textContent = trailOn ? 'Trail: ON' : 'Trail: OFF'; if(!trailOn){ octx.clearRect(0,0,overlay.width, overlay.height); } else { redrawTrail(); } }
+function clearTrail(){ octx.clearRect(0,0,overlay.width, overlay.height); trackData=[]; document.getElementById('trailStatus').textContent='Trail cleared. Re-run Auto-Track to redraw.'; }
+function redrawTrail(){
+  if(!trackData.length) return;
+  octx.clearRect(0,0,overlay.width, overlay.height);
+  // Thick white outline + bright blue core so it pops on any background
+  octx.lineJoin='round'; octx.lineCap='round';
+  octx.strokeStyle='rgba(255,255,255,0.95)'; octx.lineWidth=10;
+  octx.beginPath(); octx.moveTo(trackData[0].x/trackData._vw*overlay.width, trackData[0].y/trackData._vh*overlay.height);
+  for(var i=1;i<trackData.length;i++){ octx.lineTo(trackData[i].x/trackData._vw*overlay.width, trackData[i].y/trackData._vh*overlay.height); } octx.stroke();
+  octx.strokeStyle='#00A0FF'; octx.lineWidth=6;
+  octx.beginPath(); octx.moveTo(trackData[0].x/trackData._vw*overlay.width, trackData[0].y/trackData._vh*overlay.height);
+  for(var i=1;i<trackData.length;i++){ octx.lineTo(trackData[i].x/trackData._vw*overlay.width, trackData[i].y/trackData._vh*overlay.height); } octx.stroke();
+  // Dots at each point
+  for(var i=0;i<trackData.length;i++){ var px=trackData[i].x/trackData._vw*overlay.width, py=trackData[i].y/trackData._vh*overlay.height; octx.fillStyle='#fff'; octx.beginPath(); octx.arc(px,py,5,0,Math.PI*2); octx.fill(); octx.fillStyle='#00A0FF'; octx.beginPath(); octx.arc(px,py,3,0,Math.PI*2); octx.fill(); }
+}
+function drawLostMarker(x,y){
+  var px=x/trackData._vw*overlay.width, py=y/trackData._vh*overlay.height;
+  octx.strokeStyle='#FF2A1A'; octx.lineWidth=5; octx.lineCap='round';
+  octx.beginPath(); octx.moveTo(px-12,py-12); octx.lineTo(px+12,py+12); octx.moveTo(px+12,py-12); octx.lineTo(px-12,py+12); octx.stroke();
+  octx.fillStyle='#fff'; octx.font='bold 20px Arial'; octx.fillText('LOST', px+16, py);
+}
+
 async function autoTrack(){
   if(!vid.duration){ alert('Record or upload video first'); return; }
   if(current==='whip'){ alert('Whip is manual.'); return; }
   if(!ballColor){ alert('Pick color first.'); return; }
   var fps=parseFloat(document.getElementById('fpsSel').value)||30;
+  overlay.width = vid.videoWidth||640; overlay.height = vid.videoHeight||360; octx.clearRect(0,0,overlay.width,overlay.height); trackData._vw = vid.videoWidth||640; trackData._vh = vid.videoHeight||360;
   var tol=parseFloat(document.getElementById('tol').value)||38;
   trackData=[]; vid.pause(); vid.currentTime=0; await new Promise(function(r){setTimeout(r,300);});
   cv.width=vid.videoWidth||640; cv.height=vid.videoHeight||360;
@@ -258,11 +289,18 @@ async function autoTrack(){
       else{
         if(last) lastVel={x:(nx-last.x)*0.6+lastVel.x*0.4, y:(ny-last.y)*0.6+lastVel.y*0.4};
         last={x:nx,y:ny}; trackData.push({time:f/fps,x:nx,y:ny}); missed=0;
-        ctx.strokeStyle='rgba(81,167,213,0.8)'; ctx.lineWidth=3; ctx.beginPath();
-        if(trackData.length>1){ ctx.moveTo(trackData[trackData.length-2].x,trackData[trackData.length-2].y); ctx.lineTo(nx,ny); ctx.stroke(); }
-        ctx.fillStyle='#E2271A'; ctx.beginPath(); ctx.arc(nx,ny,10,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+        if(trailOn){
+          // Live trail on top of video - white outline + bright blue core
+          octx.lineJoin='round'; octx.lineCap='round';
+          if(trackData.length>1){
+            octx.strokeStyle='rgba(255,255,255,0.95)'; octx.lineWidth=10; octx.beginPath(); octx.moveTo(trackData[trackData.length-2].x, trackData[trackData.length-2].y); octx.lineTo(nx,ny); octx.stroke();
+            octx.strokeStyle='#00A0FF'; octx.lineWidth=6; octx.beginPath(); octx.moveTo(trackData[trackData.length-2].x, trackData[trackData.length-2].y); octx.lineTo(nx,ny); octx.stroke();
+          }
+          octx.fillStyle='#fff'; octx.beginPath(); octx.arc(nx,ny,7,0,Math.PI*2); octx.fill();
+          octx.fillStyle='#00A0FF'; octx.beginPath(); octx.arc(nx,ny,4,0,Math.PI*2); octx.fill();
+        }
       }
-    } else { missed++; }
+    } else { missed++; if(missed===8 && last && trailOn){ drawLostMarker(last.x, last.y); } }
     if(f%30===0) document.getElementById('progress').textContent='Frame '+f+' / '+total+' - points: '+trackData.length;
   }
   if(trackData.length<5){ document.getElementById('explain').textContent='Not found. Use brighter tape, not skin/shirt color.'; return; }
@@ -282,8 +320,8 @@ async function autoTrack(){
     document.getElementById('results').innerHTML='<div class="kpi"><b>'+flight.toFixed(2)+'s</b><span>Movement</span></div><div class="kpi"><b>'+trackData.length+'</b><span>Points</span></div>';
     document.getElementById('explain').textContent='Height '+document.getElementById('r1').value+' in. '+trackData.length+' points.';
   }
-  document.getElementById('trackInfo').textContent='Followed '+followedPct+'% of frames at '+fps+'fps. Trail = path.';
-  document.getElementById('progress').textContent='Done. '+trackData.length+' points.';
+  document.getElementById('trackInfo').textContent='Followed '+followedPct+'% of frames at '+fps+'fps. Trail = path.'; var bp=document.getElementById('batPathNote'); if(current==='swing'){ bp.style.display='block'; bp.textContent='Bat Path = blue trail on video above. That line is your barrel path through the swing - flat / loop / cast shows here.'; } else { bp.style.display='none'; }
+  document.getElementById('progress').textContent='Done. '+trackData.length+' points.'; if(trailOn) redrawTrail(); document.getElementById('trailStatus').textContent='Blue trail = bat path on video. Red X = where it lost the tape. If no trail, tap Trail: ON.';
 }
 function saveResult(){
   var n=document.getElementById('athlete').value||document.getElementById('athlete2').value||'';
@@ -354,7 +392,7 @@ function confirmZoomPick(){
   ballColor=[d[0],d[1],d[2]]; picking=false;
   ctx.strokeStyle='#51A7D5'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(zoomPicked.x,zoomPicked.y,28,0,Math.PI*2); ctx.stroke();
   ctx.fillStyle='#E2271A'; ctx.beginPath(); ctx.arc(zoomPicked.x,zoomPicked.y,6,0,Math.PI*2); ctx.fill();
-  showConfirm('Zoom Picked at '+Math.round(zoomPicked.x)+', '+Math.round(zoomPicked.y)+'. Precise. Now Auto-Track.');
+  showConfirm('Zoom Picked at '+Math.round(zoomPicked.x)+', '+Math.round(zoomPicked.y)+'. Precise. Now Auto-Track.'); setTimeout(function(){ scrollToId('trackCard'); }, 400);
   closeZoom();
 }
 
