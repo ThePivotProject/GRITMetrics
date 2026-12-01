@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GRIT Metrics v28 - Upload Fix + Trail For All Tests - White + Tests Fixed</title>
+<title>GRIT Metrics v29 - Video Fix + How To + Benchmarks + 10-YD Shuttle - White + Tests Fixed</title>
 <style>
 *{box-sizing:border-box}html{background:#fff}body{margin:0 auto;max-width:430px;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Helvetica Neue,Arial,sans-serif;padding:16px 16px 90px;min-height:100dvh;position:relative}
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
@@ -52,14 +52,14 @@ video,canvas{width:100%;background:#111;max-height:44vh;border-radius:8px;displa
 <div class="grid2" id="camControls" style="display:none"><button class="btn" type="button" onclick="startRec()">Start</button><button class="btn btn2" type="button" onclick="stopRec()">Stop</button></div>
 <div class="small" id="recTime"></div>
 <label>Or upload from Photos</label><input id="file" type="file" accept="video/*,video/mp4,video/quicktime,.mov,.mp4,.m4v"><div class="small" id="uploadStatus" style="margin-top:6px">No video yet.</div>
-<div id="vidWrap" style="position:relative;width:100%;background:#111;border-radius:8px;overflow:hidden"><video id="vid" controls playsinline muted style="display:block;width:100%"></video><canvas id="overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas></div><canvas id="cv" style="display:none"></canvas><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn2 btnClear" type="button" onclick="toggleTrail()" id="trailBtn" style="margin-top:0">Trail: ON</button><button class="btn btn2 btnClear" type="button" onclick="clearTrail()" style="margin-top:0">Clear Trail</button></div><div class="small" id="trailStatus" style="margin-top:6px">Trail draws on top of video. Blue = found. Red X = lost.</div>
+<div id="vidWrap" style="position:relative;width:100%;min-height:220px;background:#111;border-radius:8px;overflow:hidden"><video id="vid" controls playsinline muted preload="metadata" style="display:block;width:100%;min-height:220px;background:#111"></video><canvas id="overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas></div><canvas id="cv" style="display:none"></canvas><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn2 btnClear" type="button" onclick="toggleTrail()" id="trailBtn" style="margin-top:0">Trail: ON</button><button class="btn btn2 btnClear" type="button" onclick="clearTrail()" style="margin-top:0">Clear Trail</button></div><div class="small" id="trailStatus" style="margin-top:6px">Trail draws on top of video. Blue = found. Red X = lost.</div>
 <button class="btn btn2 btnClear" type="button" onclick="resetVideo()">Reset Video / Pick</button>
 <label>Video FPS</label><select id="fpsSel"><option value="60">60fps - iPhone Camera app</option><option value="30" selected>30fps - In-app Camera</option></select>
 </div>
 <div class="card" id="pickCard"><div class="step"><span>Pick Color</span><button class="whyBubble" type="button" onclick="openWhy('pick')">Why?</button></div><div class="small" id="pickHelp" style="margin-top:6px"></div>
 <label>Color Match</label><input id="tol" type="range" min="25" max="70" value="38"><div class="small" id="tolVal">38 - If drifts, go to 30. If loses tape, go to 50.</div>
 <button class="btn btn2" type="button" onclick="pickMode()">Pick Color - Tap Object</button><button class="btn" type="button" onclick="openZoomPicker()">Zoom + Pick - Precise</button><div class="small" style="margin-top:6px">Use Zoom + Pick for bat tip / shoe. Much easier than tapping tiny video.</div><div id="pickConfirm" class="pickBox"><b>Picked</b><div class="small" id="picked" style="margin-top:4px;color:#111">Not picked.</div><button class="btn btn2 btnClear" type="button" onclick="resetPick()">Clear Pick - Pick Again</button></div><label id="pxLabel">Width in video (px)</label><input id="objPx" type="number" value="60"></div>
-<div class="card" id="trackCard"><div class="step"><span>Track</span><button class="whyBubble" type="button" onclick="openWhy('result')">Why?</button></div><button class="btn" type="button" onclick="autoTrack()">Auto-Track - Follow Mode</button><div class="small" id="progress" style="margin-top:8px"></div><div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div></div><div class="small" id="explain" style="margin-top:10px"></div><div class="small" id="batPathNote" style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;display:none"></div><div class="small" id="trackInfo" style="margin-top:6px"></div><label>Athlete name - check before save</label><input id="athlete2" placeholder="Same as above"><button class="btn btn2" type="button" onclick="saveResult()">Save</button><button class="btn btn2 btnClear" type="button" onclick="resetAll()">Reset All - Next Athlete</button><div id="saved" style="margin-top:10px"></div></div>
+<div class="card" id="trackCard"><div class="step"><span>Track</span><button class="whyBubble" type="button" onclick="openWhy('result')">Why?</button></div><button class="btn" type="button" onclick="autoTrack()">Auto-Track - Follow Mode</button><div class="small" id="progress" style="margin-top:8px"></div><div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div></div><div class="small" id="explain" style="margin-top:10px"></div><div class="small" id="benchNote" style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px"></div><div class="small" id="batPathNote" style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;display:none"></div><div class="small" id="trackInfo" style="margin-top:6px"></div><label>Athlete name - check before save</label><input id="athlete2" placeholder="Same as above"><button class="btn btn2" type="button" onclick="saveResult()">Save</button><button class="btn btn2 btnClear" type="button" onclick="resetAll()">Reset All - Next Athlete</button><div id="saved" style="margin-top:10px"></div></div>
 
 <div id="zoomModal">
 <div style="display:flex;justify-content:space-between;align-items:center;color:#fff"><b>ZOOM + PICK - Tap the tape / ball exactly</b><button onclick="closeZoom()" style="background:#fff;color:#111;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Close</button></div>
@@ -72,14 +72,15 @@ video,canvas{width:100%;background:#111;max-height:44vh;border-radius:8px;displa
 <div class="modal" id="modal" onclick="if(event.target===this)closeWhy()"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="whyTitle">Why?</h3><button class="whyBubble" type="button" onclick="closeWhy()">Close</button></div><div id="whyBody"></div></div></div>
 <script>
 var whys = {
-  tests: {t:'Why these 4?', b:'<p><b>Leg Drive</b> - Power from ground up.</p><p><b>Med Ball</b> - Leg power into rotational speed.</p><p><b>Swing</b> - Faster barrel = harder hit.</p><p><b>Whip</b> - Hips lead, shoulders wait, then snap.</p>'},
-  rot: {t:'Why Med Ball?', b:'<p>Teaches legs + hips to create speed, not arms.</p>'},
-  swing: {t:'Why Swing?', b:'<p>Faster barrel without swinging harder.</p>'},
-  leg: {t:'Why Leg Drive?', b:'<p>Power from legs, so arm does not do it all.</p>'},
-  whip: {t:'Why Whip?', b:'<p>Separation - hips go, shoulders wait, then snap.</p>'},
-  ruler: {t:'Why a ruler?', b:'<p>Video does not know inches. We give it one thing we know.</p>'},
-  pick: {t:'Why pick a color?', b:'<p>Auto-track follows a color. Tap ball or bright tape.</p>'},
-  result: {t:'Why these numbers?', b:'<p>Result = main number. Compare to your last test.</p>'}
+  tests: {t:'Why these 5?', b:'<p><b>Leg Drive</b> - Power from ground up.</p><p><b>Med Ball</b> - Leg power into rotational speed.</p><p><b>Swing</b> - Faster barrel = harder hit.</p><p><b>Whip</b> - Hips lead, shoulders wait, then snap.</p><p><b>10-YD Shuttle</b> - First step quickness + change of direction.</p><p style="color:#666">Benchmarks are rough references, not cutoffs. Age, size, and training change them a lot.</p>'},
+  rot: {t:'Med Ball - What + How', b:'<p><b>Tests:</b> How fast legs and hips turn into rotational speed, not arm strength.</p><p><b>Do it:</b> 1. Side view, 15 ft away. 2. Load, drive back leg, throw 6 lb ball like a swing. 3. Follow through, let ball land in view.</p><p><b>Rough reference - ball speed:</b><br>11 yr: 18 to 24 mph<br>High school elite: 30 to 38 mph<br>College D1: 38 to 46 mph</p>'},
+  swing: {t:'Swing - What + How', b:'<p><b>Tests:</b> Barrel speed through the zone.</p><p><b>Do it:</b> 1. Side view, tape on barrel end. 2. Normal swing, game speed. 3. Stay in frame through contact.</p><p><b>Rough reference - barrel speed:</b><br>11 yr: 45 to 55 mph, good 55 to 62<br>High school elite: 68 to 78 mph<br>College D1: 75 to 85 mph. Softball often about 5 mph lower on the same scale.</p>'},
+  leg: {t:'Leg Drive - What + How', b:'<p><b>Tests:</b> How fast legs drive and brace, so the arm does not do it all.</p><p><b>Do it:</b> 1. Side view, tape on front shoe. 2. Load back leg, drive forward. 3. Brace front leg, stay tall.</p><p><b>Rough reference - drive time, lower is quicker:</b><br>11 yr: 0.35 to 0.45 sec<br>High school elite: 0.25 to 0.32 sec<br>College D1: 0.20 to 0.27 sec</p>'},
+  whip: {t:'Whip - What + How', b:'<p><b>Tests:</b> Separation. Hips go first, shoulders wait, then snap.</p><p><b>Do it:</b> 1. Front 45 view, see hips and shoulders. 2. Start hips, hold shoulders. 3. Whip shoulders through.</p><p><b>Rough reference - hip to shoulder gap:</b><br>11 yr: 0.08 to 0.12 sec<br>High school elite: 0.05 to 0.08 sec<br>College D1: 0.04 to 0.06 sec. Smaller gap with more snap is the goal as they mature.</p>'},
+  shuttle: {t:'10-YD Shuttle - What + How', b:'<p><b>Tests:</b> First step quickness out of the gate + change of direction.</p><p><b>Do it:</b> 1. Side view, start line and 10 yd line in frame. 2. On go, explode forward, low first 2 steps. 3. For 5-10-5: sprint 5, touch, sprint 10 other way, sprint 5 back.</p><p><b>Rough reference - 0 to 10 yd dash:</b><br>11 yr: 2.0 to 2.2 sec<br>High school elite: 1.65 to 1.80 sec<br>College D1: 1.55 to 1.70 sec</p><p><b>Rough reference - 5-10-5 shuttle:</b><br>11 yr: 5.6 to 6.2 sec<br>High school elite: 4.5 to 4.9 sec<br>College D1: 4.2 to 4.5 sec</p>'},
+  ruler: {t:'Why a ruler?', b:'<p>Video does not know inches. We give it one thing we know.</p><p>Med Ball: ball around. Swing: arm + bat radius. Leg Drive: height. Shuttle: 10 yards.</p>'},
+  pick: {t:'Why pick a color?', b:'<p>Auto-track follows a color. Tap ball or bright tape.</p><p><b>Pick Color:</b> Quick tap on the small video. Good when tape is big and easy to hit.</p><p><b>Zoom + Pick:</b> Blows frame up big. Slide to 2x to 4x, drag to center tape, tap exactly with crosshair. Use for bat tip or shoe where tape is tiny.</p>'},
+  result: {t:'Why these numbers?', b:'<p>Result = main number. Compare to your last test.</p><p>Benchmarks in each Why box are rough references to give context, not a pass or fail.</p>'}
 };
 function openWhy(k){
   var key = k;
@@ -94,7 +95,8 @@ var tests = {
   leg: {name:'LEG DRIVE', short:'Drive + brace', ruler:'Athlete height.', setup:'Side view. Tape on front shoe.', pick:'Tap tape on front shoe.', inputs:'<label>Height (in)</label><input id="r1" type="number" value="65">', px:'Height in video (px)'},
   rot: {name:'MED BALL', short:'Speed', ruler:'Ball circumference. 6 lb = 29.8 in.', setup:'Side view. See throw + landing.', pick:'Tap the ball.', inputs:'<label>Ball around (in)</label><input id="r1" type="number" value="29.8"><label>Weight (lb)</label><input id="r2" type="number" value="6">', px:'Ball width (px)'},
   swing: {name:'SWING', short:'Barrel speed', ruler:'Bat + arm.', setup:'Side view. Tape on barrel end.', pick:'Tap tape on barrel end.', inputs:'<label>Bat (in)</label><input id="r1" type="number" value="33"><label>Arm + bat radius (ft)</label><input id="r2" type="number" value="4.3" step="0.1">', px:'Tape width (px)'},
-  whip: {name:'WHIP', short:'Hip to shoulder gap', ruler:'None. Time only.', setup:'Front 45. See hips + shoulders.', pick:'Whip is manual.', inputs:'<label>Move</label><select id="r1"><option>Swing</option><option>Pitch</option></select>', px:'Not needed'}
+  whip: {name:'WHIP', short:'Hip to shoulder gap', ruler:'None. Time only.', setup:'Front 45. See hips + shoulders.', pick:'Whip is manual.', inputs:'<label>Move</label><select id="r1"><option>Swing</option><option>Pitch</option></select>', px:'Not needed'},
+  shuttle: {name:'10-YD SHUTTLE', short:'First step + change direction', ruler:'10 yards. Time only.', setup:'Side view. Start line + 10 yd line visible. Tape on front shoe.', pick:'Tap tape on front shoe.', inputs:'<label>Distance (yd)</label><input id="r1" type="number" value="10"><label>Split</label><select id="r2"><option>0-10 yd dash</option><option>5-10-5 shuttle</option></select>', px:'Tape width (px)'}
 };
 
 function scrollToId(id){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
@@ -113,7 +115,7 @@ document.getElementById('athlete2').oninput = function(e){ syncName('athlete2');
 function render(){
   document.getElementById('banner').textContent = tests[current].name + ' - ' + tests[current].short;
   var html = '';
-  var keys = ['leg','rot','swing','whip'];
+  var keys = ['leg','rot','swing','whip','shuttle'];
   for(var i=0;i<keys.length;i++){
     var k = keys[i];
     var v = tests[k];
@@ -231,9 +233,9 @@ document.getElementById('file').onchange=function(e){
   try{ octx.clearRect(0,0,overlay.width,overlay.height); }catch(err){}
   trackData=[]; ballColor=null; hideConfirm();
   var url=URL.createObjectURL(f);
-  vid.removeAttribute('src'); vid.src=url; vid.load();
+  vid.removeAttribute('src'); vid.src=url; vid.load(); document.getElementById('vidWrap').style.display='block'; vid.style.display='block';
   document.getElementById('fpsSel').value='60';
-  vid.onloadedmetadata=function(){ st.textContent='Video loaded - '+vid.duration.toFixed(1)+'s, '+vid.videoWidth+'x'+vid.videoHeight+'. Now Pick Color / Zoom + Pick.'; vid.currentTime=0; };
+  vid.onloadedmetadata=function(){ st.textContent='Video loaded - '+vid.duration.toFixed(1)+'s, '+vid.videoWidth+'x'+vid.videoHeight+'. Now Pick Color / Zoom + Pick.'; try{ vid.currentTime=0.1; }catch(e){} setTimeout(function(){ try{ vid.pause(); }catch(e){} },300); };
   vid.onerror=function(){ st.textContent='This video would not load in Safari. Try: Photos > Share > Save to Files as .mp4, or record with Camera - Record in App instead.'; };
   setTimeout(function(){ if(!vid.duration){ st.textContent='Still loading... Tap video to play once, then pause on tape frame.'; } scrollToId('pickCard'); }, 600);
 };
@@ -333,7 +335,14 @@ async function autoTrack(){
     document.getElementById('results').innerHTML='<div class="kpi"><b>'+flight.toFixed(2)+'s</b><span>Movement</span></div><div class="kpi"><b>'+trackData.length+'</b><span>Points</span></div>';
     document.getElementById('explain').textContent='Height '+document.getElementById('r1').value+' in. '+trackData.length+' points.';
   }
+  else if(current==='shuttle'){
+    var firstStep = trackData.length>3 ? (trackData[3].time-trackData[0].time) : flight;
+    document.getElementById('results').innerHTML='<div class="kpi"><b>'+flight.toFixed(2)+'s</b><span>0-10 yd</span></div><div class="kpi"><b>'+firstStep.toFixed(2)+'s</b><span>First Step</span></div>';
+    document.getElementById('explain').textContent='10 yd shuttle. First step = time to first 3 points. '+trackData.length+' points.';
+  }
   document.getElementById('trackInfo').textContent='Followed '+followedPct+'% of frames at '+fps+'fps. Trail = path.'; var bp=document.getElementById('batPathNote'); if(current==='swing'){ bp.style.display='block'; bp.textContent='Bat Path = blue trail on video above. That line is your barrel path through the swing - flat / loop / cast shows here.'; } else { bp.style.display='none'; }
+  var bench = {'rot':'Med Ball ref: 11 yr 18-24 mph | HS elite 30-38 | D1 38-46','swing':'Swing ref: 11 yr 45-55 mph | HS elite 68-78 | D1 75-85','leg':'Leg Drive ref: 11 yr 0.35-0.45s | HS 0.25-0.32s | D1 0.20-0.27s','whip':'Whip gap ref: 11 yr 0.08-0.12s | HS 0.05-0.08s | D1 0.04-0.06s','shuttle':'10 yd ref: 11 yr 2.0-2.2s | HS 1.65-1.80s | D1 1.55-1.70s | 5-10-5: 11 yr 5.6-6.2 | HS 4.5-4.9 | D1 4.2-4.5'};
+  if(bench[current]) document.getElementById('benchNote').textContent = bench[current] + ' - Rough reference, not a cutoff.';
   document.getElementById('progress').textContent='Done. '+trackData.length+' points.'; if(trailOn) redrawTrail(); document.getElementById('trailStatus').textContent='Blue trail = path on video. Red X = where it lost the tape. Trail stays on video for all 4 tests.';
 }
 function saveResult(){
