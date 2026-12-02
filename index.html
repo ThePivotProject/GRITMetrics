@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GRIT Metrics v29 - Video Fix + How To + Benchmarks + 10-YD Shuttle - White + Tests Fixed</title>
+<title>GRIT Metrics v31 - Color Match Guide + Leg Drive + Whip Full How To - White + Tests Fixed</title>
 <style>
 *{box-sizing:border-box}html{background:#fff}body{margin:0 auto;max-width:430px;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Helvetica Neue,Arial,sans-serif;padding:16px 16px 90px;min-height:100dvh;position:relative}
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#fff}
@@ -58,6 +58,15 @@ video,canvas{width:100%;background:#111;max-height:44vh;border-radius:8px;displa
 </div>
 <div class="card" id="pickCard"><div class="step"><span>Pick Color</span><button class="whyBubble" type="button" onclick="openWhy('pick')">Why?</button></div><div class="small" id="pickHelp" style="margin-top:6px"></div>
 <label>Color Match</label><input id="tol" type="range" min="25" max="70" value="38"><div class="small" id="tolVal">38 - If drifts, go to 30. If loses tape, go to 50.</div>
+<div style="background:#f2f7ff;border:1px solid #111;border-radius:8px;padding:10px;margin-top:8px">
+<b style="font-size:13px">What Color Match means</b>
+<p class="small" style="margin:6px 0;color:#111">Auto-track follows one color, the color you tapped. Color Match is how picky it is about that color.</p>
+<p class="small" style="margin:4px 0"><b>25 to 32 - Strict:</b> Only almost exact color counts. Use when it drifts onto a shirt, skin, or background that is close to the tape color.</p>
+<p class="small" style="margin:4px 0"><b>33 to 45 - Middle, start here:</b> 38 is the starting point. Good for bright tape in good light.</p>
+<p class="small" style="margin:4px 0"><b>46 to 70 - Loose:</b> More shades count. Use when it loses the tape in shadows, blur, or fast motion.</p>
+<p class="small" style="margin:6px 0"><b>How to use it:</b> 1. Pick color on a sharp frame. 2. Run Auto-Track. 3. If trail drifts off tape, lower it to 30 and re-run. 4. If trail stops or shows LOST a lot, raise it to 50 and re-run. 5. Do not change it mid-track, change it then re-run.</p>
+<p class="small" style="margin:4px 0;color:#555">Tip: Brighter tape fixes more than the slider does. Neon orange, pink, or yellow tape on the bat tip or shoe works best.</p>
+</div>
 <button class="btn btn2" type="button" onclick="pickMode()">Pick Color - Tap Object</button><button class="btn" type="button" onclick="openZoomPicker()">Zoom + Pick - Precise</button><div class="small" style="margin-top:6px">Use Zoom + Pick for bat tip / shoe. Much easier than tapping tiny video.</div><div id="pickConfirm" class="pickBox"><b>Picked</b><div class="small" id="picked" style="margin-top:4px;color:#111">Not picked.</div><button class="btn btn2 btnClear" type="button" onclick="resetPick()">Clear Pick - Pick Again</button></div><label id="pxLabel">Width in video (px)</label><input id="objPx" type="number" value="60"></div>
 <div class="card" id="trackCard"><div class="step"><span>Track</span><button class="whyBubble" type="button" onclick="openWhy('result')">Why?</button></div><button class="btn" type="button" onclick="autoTrack()">Auto-Track - Follow Mode</button><div class="small" id="progress" style="margin-top:8px"></div><div class="grid2" id="results" style="margin-top:10px"><div class="kpi"><b>--</b><span>Result</span></div><div class="kpi"><b>--</b><span>Time</span></div></div><div class="small" id="explain" style="margin-top:10px"></div><div class="small" id="benchNote" style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px"></div><div class="small" id="batPathNote" style="margin-top:6px;background:#f5f5f5;padding:8px;border-radius:6px;display:none"></div><div class="small" id="trackInfo" style="margin-top:6px"></div><label>Athlete name - check before save</label><input id="athlete2" placeholder="Same as above"><button class="btn btn2" type="button" onclick="saveResult()">Save</button><button class="btn btn2 btnClear" type="button" onclick="resetAll()">Reset All - Next Athlete</button><div id="saved" style="margin-top:10px"></div></div>
 
@@ -66,21 +75,25 @@ video,canvas{width:100%;background:#111;max-height:44vh;border-radius:8px;displa
 <div class="small" style="color:#ccc;margin:6px 0">Pinch or use slider to zoom. Drag to move. Tap the tape - crosshair shows your pick.</div>
 <canvas id="zoomCanvas"></canvas>
 <div class="zoomBar"><span style="color:#fff;font-size:12px">1x</span><input id="zoomSlider" type="range" min="1" max="4" step="0.1" value="2"><span style="color:#fff;font-size:12px">4x</span></div>
+<div class="zoomBar" style="flex-wrap:wrap"><button onclick="zoomPlayPause()" id="zoomPlayBtn">Play</button><button onclick="zoomStep(-1)">- 1 Frame</button><button onclick="zoomStep(1)">+ 1 Frame</button><span id="zoomTime" style="color:#fff;font-size:12px">0.00s</span></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span style="color:#fff;font-size:12px">Start</span><input id="zoomSeek" type="range" min="0" max="100" value="0" style="flex:1"><span style="color:#fff;font-size:12px">End</span></div>
+<div class="small" style="color:#ccc;margin-top:6px">Scrub to find the exact frame where tape is sharpest, then tap the tape.</div>
 <div class="zoomBar"><button onclick="zoomCenter()">Center Tape</button><button class="primary" onclick="confirmZoomPick()">Confirm Pick - Use This Spot</button></div>
 <div class="small" id="zoomStatus" style="color:#fff;margin-top:8px">Zoom: 2.0x - Tap on tape</div>
 </div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeWhy()"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="whyTitle">Why?</h3><button class="whyBubble" type="button" onclick="closeWhy()">Close</button></div><div id="whyBody"></div></div></div>
 <script>
 var whys = {
-  tests: {t:'Why these 5?', b:'<p><b>Leg Drive</b> - Power from ground up.</p><p><b>Med Ball</b> - Leg power into rotational speed.</p><p><b>Swing</b> - Faster barrel = harder hit.</p><p><b>Whip</b> - Hips lead, shoulders wait, then snap.</p><p><b>10-YD Shuttle</b> - First step quickness + change of direction.</p><p style="color:#666">Benchmarks are rough references, not cutoffs. Age, size, and training change them a lot.</p>'},
-  rot: {t:'Med Ball - What + How', b:'<p><b>Tests:</b> How fast legs and hips turn into rotational speed, not arm strength.</p><p><b>Do it:</b> 1. Side view, 15 ft away. 2. Load, drive back leg, throw 6 lb ball like a swing. 3. Follow through, let ball land in view.</p><p><b>Rough reference - ball speed:</b><br>11 yr: 18 to 24 mph<br>High school elite: 30 to 38 mph<br>College D1: 38 to 46 mph</p>'},
-  swing: {t:'Swing - What + How', b:'<p><b>Tests:</b> Barrel speed through the zone.</p><p><b>Do it:</b> 1. Side view, tape on barrel end. 2. Normal swing, game speed. 3. Stay in frame through contact.</p><p><b>Rough reference - barrel speed:</b><br>11 yr: 45 to 55 mph, good 55 to 62<br>High school elite: 68 to 78 mph<br>College D1: 75 to 85 mph. Softball often about 5 mph lower on the same scale.</p>'},
-  leg: {t:'Leg Drive - What + How', b:'<p><b>Tests:</b> How fast legs drive and brace, so the arm does not do it all.</p><p><b>Do it:</b> 1. Side view, tape on front shoe. 2. Load back leg, drive forward. 3. Brace front leg, stay tall.</p><p><b>Rough reference - drive time, lower is quicker:</b><br>11 yr: 0.35 to 0.45 sec<br>High school elite: 0.25 to 0.32 sec<br>College D1: 0.20 to 0.27 sec</p>'},
-  whip: {t:'Whip - What + How', b:'<p><b>Tests:</b> Separation. Hips go first, shoulders wait, then snap.</p><p><b>Do it:</b> 1. Front 45 view, see hips and shoulders. 2. Start hips, hold shoulders. 3. Whip shoulders through.</p><p><b>Rough reference - hip to shoulder gap:</b><br>11 yr: 0.08 to 0.12 sec<br>High school elite: 0.05 to 0.08 sec<br>College D1: 0.04 to 0.06 sec. Smaller gap with more snap is the goal as they mature.</p>'},
-  shuttle: {t:'10-YD Shuttle - What + How', b:'<p><b>Tests:</b> First step quickness out of the gate + change of direction.</p><p><b>Do it:</b> 1. Side view, start line and 10 yd line in frame. 2. On go, explode forward, low first 2 steps. 3. For 5-10-5: sprint 5, touch, sprint 10 other way, sprint 5 back.</p><p><b>Rough reference - 0 to 10 yd dash:</b><br>11 yr: 2.0 to 2.2 sec<br>High school elite: 1.65 to 1.80 sec<br>College D1: 1.55 to 1.70 sec</p><p><b>Rough reference - 5-10-5 shuttle:</b><br>11 yr: 5.6 to 6.2 sec<br>High school elite: 4.5 to 4.9 sec<br>College D1: 4.2 to 4.5 sec</p>'},
-  ruler: {t:'Why a ruler?', b:'<p>Video does not know inches. We give it one thing we know.</p><p>Med Ball: ball around. Swing: arm + bat radius. Leg Drive: height. Shuttle: 10 yards.</p>'},
-  pick: {t:'Why pick a color?', b:'<p>Auto-track follows a color. Tap ball or bright tape.</p><p><b>Pick Color:</b> Quick tap on the small video. Good when tape is big and easy to hit.</p><p><b>Zoom + Pick:</b> Blows frame up big. Slide to 2x to 4x, drag to center tape, tap exactly with crosshair. Use for bat tip or shoe where tape is tiny.</p>'},
-  result: {t:'Why these numbers?', b:'<p>Result = main number. Compare to your last test.</p><p>Benchmarks in each Why box are rough references to give context, not a pass or fail.</p>'}
+  tests: {t:'Why these 6?', b:'<p><b>Leg Drive</b> - Power from ground up.</p><p><b>Med Ball</b> - Leg power into rotational speed.</p><p><b>Swing</b> - Faster barrel = harder hit.</p><p><b>Whip</b> - Hips lead, shoulders wait, then snap.</p><p><b>10-YD Shuttle</b> - First step quickness + change of direction.</p><p><b>Hip Thruster</b> - Hip power, how fast the bar moves up.</p><p style="color:#666">Benchmarks are rough references, not cutoffs. Age, size, and training change them a lot. Use a load the athlete can move with good form for all 6 reps.</p>'},
+  rot: {t:'Med Ball - How To', b:'<p><b>Tests:</b> How fast legs and hips turn into rotational speed, not arm strength.</p><p><b>Setup:</b> Side view, tripod 15 ft away. Ball in frame, landing in frame. Bright tape not needed, ball is the marker.</p><p><b>Do it:</b> 1. Feet set, hold ball at hip. 2. Load back leg, coil hips. 3. Drive back leg, turn hips, throw ball like a swing, not a push. 4. Follow through, let ball land in view. 5. One throw per video.</p><p><b>Coaching cue:</b> Legs start it, hips turn it, hands finish it.</p><p><b>Rough reference - ball speed:</b><br>11 yr: 18 to 24 mph<br>High school elite: 30 to 38 mph<br>College D1: 38 to 46 mph</p>'},
+  swing: {t:'Swing - How To', b:'<p><b>Tests:</b> Barrel speed through the zone.</p><p><b>Setup:</b> Side view, tripod 15 ft away. Bright tape on barrel end. Whole swing in frame.</p><p><b>Do it:</b> 1. Normal stance, game swing. 2. Load, stride, turn. 3. Swing game speed, stay in frame through contact. 4. Hold finish one beat.</p><p><b>Coaching cue:</b> Fast hands are good, fast hips are better. Do not swing harder, swing quicker.</p><p><b>Rough reference - barrel speed:</b><br>11 yr: 45 to 55 mph, good 55 to 62<br>High school elite: 68 to 78 mph<br>College D1: 75 to 85 mph. Softball often about 5 mph lower on the same scale.</p>'},
+  leg: {t:'Leg Drive - What It Is + How To Do It', b:'<p><b>What this test is:</b> Leg Drive measures how fast and how well the legs create power and then brace it. In hitting and pitching, the legs should start the move. If the legs are slow or soft, the arm tries to do it all, and speed drops and arm stress goes up.</p><p><b>What it is NOT:</b> It is not how far you step. It is how fast you drive and how firm you brace.</p><p><b>Setup:</b> 1. Side view, tripod 15 ft away, full body in frame. 2. Bright tape on front shoe, on the toe or outside edge where camera can see it. 3. Good light on the legs, no shadows across the front foot. 4. One drive per video.</p><p><b>How to execute - Hitting version:</b> 1. Start loaded, weight on back leg, knees soft. 2. Drive back leg toward pitcher, push the ground away, stay low. 3. Plant front foot, brace front leg, do not let knee collapse in. 4. Stay tall through contact, finish balanced.</p><p><b>How to execute - Pitching version:</b> 1. Start in stretch or windup, loaded on back leg. 2. Drive back leg toward home, hips go first. 3. Plant front foot, brace front leg, chest stays over front knee. 4. Arm follows legs, it does not lead.</p><p><b>What good looks like:</b> Quick push, firm front leg, head stays level, no lunge past front foot, no falling off to one side.</p><p><b>Common mistakes:</b> Stepping slow, front knee caving in, lunging past front foot, standing up too early, arm starting before legs.</p><p><b>Coaching cue:</b> Push the ground away, do not just step forward. Brace like a wall, do not leak forward.</p><p><b>Rough reference - drive time, lower is quicker:</b><br>11 yr: 0.35 to 0.45 sec<br>High school elite: 0.25 to 0.32 sec<br>College D1: 0.20 to 0.27 sec</p>'},
+  whip: {t:'Whip - What It Is + How To Do It', b:'<p><b>What this test is:</b> Whip, also called Separation, measures the gap between hips and shoulders. Hips should start first, shoulders should wait, then snap through. That gap creates whip, like a towel snap. If hips and shoulders go together, there is no whip, and the swing or throw looks stiff and arm heavy.</p><p><b>What it is NOT:</b> It is not spinning fast. It is hips first, shoulders late, then a sharp snap.</p><p><b>Setup:</b> 1. Front 45 view, camera sees hips and shoulders clearly. 2. Tripod 12 to 15 ft away. 3. Good light on torso, no baggy shirt hiding hips. 4. One swing or one throw per video.</p><p><b>How to execute - Hitting version:</b> 1. Start coiled, shoulders closed, hips loaded. 2. Start hips toward pitcher, keep shoulders closed for a beat. 3. Let shoulders whip through after hips, hands stay back until shoulders go. 4. Finish tall, balanced, do not spin off or fall away.</p><p><b>How to execute - Pitching / Throwing version:</b> 1. Start coiled, front shoulder closed. 2. Drive hips toward target, hold front shoulder closed. 3. Whip shoulders through, arm follows shoulders. 4. Finish with chest over front knee, balanced.</p><p><b>What good looks like:</b> You can see hips turn first, shoulders stay back for a split second, then shoulders snap. The move looks quick and loose, not muscled.</p><p><b>Common mistakes:</b> Shoulders and hips turning together, shoulders starting first, spinning off the ball, rushing and losing balance, arm dragging behind.</p><p><b>Coaching cue:</b> Hips start it, shoulders are late on purpose, then snap. Think hips, wait, whip.</p><p><b>Rough reference - hip to shoulder gap:</b><br>11 yr: 0.08 to 0.12 sec<br>High school elite: 0.05 to 0.08 sec<br>College D1: 0.04 to 0.06 sec. Smaller gap with more snap is the goal as they mature, but the hips must still go first.</p>'},
+  shuttle: {t:'10-YD Shuttle - How To', b:'<p><b>Tests:</b> First step quickness out of the gate + change of direction.</p><p><b>Setup:</b> Side view, start line and 10 yd line in frame. Cones or tape on ground at 0 and 10. Tape on front shoe.</p><p><b>Do it - 0 to 10:</b> 1. Athletic stance, lean forward. 2. On go, explode low, first 2 steps short and hard. 3. Run through the 10 yd line, do not slow early.</p><p><b>Do it - 5-10-5:</b> 1. Start middle. 2. Sprint 5, touch line. 3. Sprint 10 other way, touch. 4. Sprint 5 back through start.</p><p><b>Rough reference - 0 to 10 yd:</b><br>11 yr: 2.0 to 2.2 sec<br>High school elite: 1.65 to 1.80 sec<br>College D1: 1.55 to 1.70 sec</p><p><b>Rough reference - 5-10-5:</b><br>11 yr: 5.6 to 6.2 sec<br>High school elite: 4.5 to 4.9 sec<br>College D1: 4.2 to 4.5 sec</p>'},
+  hip: {t:'Hip Thruster - How To', b:'<p><b>Tests:</b> Hip power, how fast the bar moves up. Velocity in meters per second.</p><p><b>Setup:</b> Side view, tripod 10 to 12 ft away. Bar and plate fully in frame top to bottom. Bright tape on plate edge. Use a load the athlete can move fast with good form for 6 reps.</p><p><b>Do it:</b> 1. Upper back on bench, feet flat, bar on hips. 2. Lower hips slow to start. 3. Drive hips up fast, squeeze glutes at top, knees out. 4. Lower slow, repeat. 5. Do 6 reps in one video, no pause at top.</p><p><b>Coaching cue:</b> Fast up, slow down. Do not arch low back at the top.</p><p><b>Rough reference - average bar speed, meters per second:</b><br>11 yr: 0.4 to 0.6<br>High school elite: 0.6 to 0.9<br>College D1: 0.8 to 1.1. Peak rep is usually 0.1 to 0.2 faster than average.</p>'},
+  ruler: {t:'Why a ruler?', b:'<p>Video does not know inches. We give it one thing we know.</p><p>Med Ball: ball around. Swing: arm + bat radius. Leg Drive: height. Shuttle: 10 yards. Hip Thruster: plate diameter.</p>'},
+  pick: {t:'Pick Color + Color Match - Full Guide', b:'<p><b>Pick Color:</b> Auto-track does not know what a bat or shoe is. It just follows one color. When you tap bright tape, you tell it follow this color.</p><p><b>Pick Color vs Zoom + Pick:</b><br><b>Pick Color:</b> Quick tap on the small video. Good when tape is big and easy to hit.<br><b>Zoom + Pick:</b> Blows frame up big. Slide to 2x to 4x, drag to center tape, then use Play, scrub slider, or +/- 1 Frame to find the exact frame where tape is sharpest, then tap exactly with crosshair. Use for bat tip, shoe, or plate edge.</p><p><b>What Color Match means:</b> How picky it is about that color. The number is the tolerance.</p><p><b>25 to 32 - Strict:</b> Only almost exact color counts. Use when trail drifts onto a shirt, skin, or background close to tape color.</p><p><b>33 to 45 - Middle, start here:</b> 38 is the starting point. Good for bright tape in good light.</p><p><b>46 to 70 - Loose:</b> More shades count. Use when it loses the tape in shadows, blur, or fast motion.</p><p><b>How to use it:</b> 1. Pick color on a sharp frame. 2. Run Auto-Track. 3. If trail drifts off tape, lower to 30 and re-run. 4. If trail stops or shows LOST a lot, raise to 50 and re-run. 5. Do not change it mid-track, change it then re-run.</p><p><b>Tip:</b> Brighter tape fixes more than the slider does. Neon orange, pink, or yellow tape works best.</p>'},
+  result: {t:'Why these numbers?', b:'<p>Result = main number. Compare to your last test.</p><p>Hip Thruster shows average speed across reps + peak rep + reps counted. Benchmarks are rough references, not a pass or fail.</p>'}
 };
 function openWhy(k){
   var key = k;
@@ -96,6 +109,7 @@ var tests = {
   rot: {name:'MED BALL', short:'Speed', ruler:'Ball circumference. 6 lb = 29.8 in.', setup:'Side view. See throw + landing.', pick:'Tap the ball.', inputs:'<label>Ball around (in)</label><input id="r1" type="number" value="29.8"><label>Weight (lb)</label><input id="r2" type="number" value="6">', px:'Ball width (px)'},
   swing: {name:'SWING', short:'Barrel speed', ruler:'Bat + arm.', setup:'Side view. Tape on barrel end.', pick:'Tap tape on barrel end.', inputs:'<label>Bat (in)</label><input id="r1" type="number" value="33"><label>Arm + bat radius (ft)</label><input id="r2" type="number" value="4.3" step="0.1">', px:'Tape width (px)'},
   whip: {name:'WHIP', short:'Hip to shoulder gap', ruler:'None. Time only.', setup:'Front 45. See hips + shoulders.', pick:'Whip is manual.', inputs:'<label>Move</label><select id="r1"><option>Swing</option><option>Pitch</option></select>', px:'Not needed'},
+  hip: {name:'HIP THRUSTER', short:'Bar speed - 6 reps', ruler:'Plate size. 45 lb plate = 17.7 in.', setup:'Side view. See bar + plate full range. Tape on plate edge.', pick:'Tap tape on plate edge.', inputs:'<label>Plate diameter (in)</label><input id="r1" type="number" value="17.7"><label>Reps to track</label><input id="r2" type="number" value="6">', px:'Plate width (px)'},
   shuttle: {name:'10-YD SHUTTLE', short:'First step + change direction', ruler:'10 yards. Time only.', setup:'Side view. Start line + 10 yd line visible. Tape on front shoe.', pick:'Tap tape on front shoe.', inputs:'<label>Distance (yd)</label><input id="r1" type="number" value="10"><label>Split</label><select id="r2"><option>0-10 yd dash</option><option>5-10-5 shuttle</option></select>', px:'Tape width (px)'}
 };
 
@@ -115,7 +129,7 @@ document.getElementById('athlete2').oninput = function(e){ syncName('athlete2');
 function render(){
   document.getElementById('banner').textContent = tests[current].name + ' - ' + tests[current].short;
   var html = '';
-  var keys = ['leg','rot','swing','whip','shuttle'];
+  var keys = ['leg','rot','swing','whip','shuttle','hip'];
   for(var i=0;i<keys.length;i++){
     var k = keys[i];
     var v = tests[k];
@@ -138,7 +152,7 @@ function openZoomPicker(){
   if(!vid.duration){ alert('Record or upload video first'); return; }
   vid.pause();
   var m = document.getElementById('zoomModal'); m.style.display='flex';
-  zoomScale = 2; document.getElementById('zoomSlider').value = 2;
+  zoomScale = 2; document.getElementById('zoomSlider').value = 2; zoomSyncSeek(); document.getElementById('zoomPlayBtn').textContent='Play';
   drawZoom();
 }
 function closeZoom(){ document.getElementById('zoomModal').style.display='none'; }
@@ -184,6 +198,26 @@ document.getElementById('zoomSlider').addEventListener('input', function(e){ zoo
     zoomPicked={x:vx,y:vy}; drawZoom();
   });
 })();
+
+function zoomPlayPause(){
+  if(vid.paused){ vid.play(); document.getElementById('zoomPlayBtn').textContent='Pause'; }
+  else { vid.pause(); document.getElementById('zoomPlayBtn').textContent='Play'; }
+}
+function zoomStep(d){
+  vid.pause(); document.getElementById('zoomPlayBtn').textContent='Play';
+  var fps = parseFloat(document.getElementById('fpsSel').value)||30;
+  vid.currentTime = Math.max(0, Math.min(vid.duration||0, vid.currentTime + d/fps));
+  setTimeout(drawZoom, 80);
+}
+function zoomSyncSeek(){
+  var s=document.getElementById('zoomSeek');
+  if(vid.duration){ s.value = Math.round(vid.currentTime/vid.duration*100); document.getElementById('zoomTime').textContent = vid.currentTime.toFixed(2)+'s / '+vid.duration.toFixed(2)+'s'; }
+}
+document.getElementById('zoomSeek').addEventListener('input', function(e){
+  if(vid.duration){ vid.pause(); document.getElementById('zoomPlayBtn').textContent='Play'; vid.currentTime = e.target.value/100*vid.duration; setTimeout(drawZoom, 80); }
+});
+vid.addEventListener('timeupdate', function(){ if(document.getElementById('zoomModal').style.display==='flex'){ zoomSyncSeek(); drawZoom(); } });
+
 function confirmZoomPick(){
   if(!zoomPicked){ alert('Tap the tape first in the zoom view.'); return; }
   // Set ballColor from that exact pixel on original video frame
@@ -263,14 +297,14 @@ function redrawTrail(){
   octx.clearRect(0,0,overlay.width, overlay.height);
   // Thick white outline + bright blue core so it pops on any background
   octx.lineJoin='round'; octx.lineCap='round';
-  octx.strokeStyle='rgba(255,255,255,0.95)'; octx.lineWidth=10;
+  octx.strokeStyle='rgba(255,255,255,0.98)'; octx.lineWidth=16;
   octx.beginPath(); octx.moveTo(trackData[0].x/curVW*overlay.width, trackData[0].y/curVH*overlay.height);
   for(var i=1;i<trackData.length;i++){ octx.lineTo(trackData[i].x/curVW*overlay.width, trackData[i].y/curVH*overlay.height); } octx.stroke();
-  octx.strokeStyle='#00A0FF'; octx.lineWidth=6;
+  octx.strokeStyle='#00A0FF'; octx.lineWidth=10;
   octx.beginPath(); octx.moveTo(trackData[0].x/curVW*overlay.width, trackData[0].y/curVH*overlay.height);
   for(var i=1;i<trackData.length;i++){ octx.lineTo(trackData[i].x/curVW*overlay.width, trackData[i].y/curVH*overlay.height); } octx.stroke();
   // Dots at each point
-  for(var i=0;i<trackData.length;i++){ var px=trackData[i].x/curVW*overlay.width, py=trackData[i].y/curVH*overlay.height; octx.fillStyle='#fff'; octx.beginPath(); octx.arc(px,py,5,0,Math.PI*2); octx.fill(); octx.fillStyle='#00A0FF'; octx.beginPath(); octx.arc(px,py,3,0,Math.PI*2); octx.fill(); }
+  for(var i=0;i<trackData.length;i++){ var px=trackData[i].x/curVW*overlay.width, py=trackData[i].y/curVH*overlay.height; octx.fillStyle='#fff'; octx.beginPath(); octx.arc(px,py,8,0,Math.PI*2); octx.fill(); octx.fillStyle='#00A0FF'; octx.beginPath(); octx.arc(px,py,5,0,Math.PI*2); octx.fill(); }
 }
 function drawLostMarker(x,y){
   var px=x/curVW*overlay.width, py=y/curVH*overlay.height;
@@ -308,11 +342,11 @@ async function autoTrack(){
           // Live trail on top of video - white outline + bright blue core
           octx.lineJoin='round'; octx.lineCap='round';
           if(trackData.length>1){
-            octx.strokeStyle='rgba(255,255,255,0.95)'; octx.lineWidth=10; octx.beginPath(); octx.moveTo(trackData[trackData.length-2].x, trackData[trackData.length-2].y); octx.lineTo(nx,ny); octx.stroke();
-            octx.strokeStyle='#00A0FF'; octx.lineWidth=6; octx.beginPath(); octx.moveTo(trackData[trackData.length-2].x, trackData[trackData.length-2].y); octx.lineTo(nx,ny); octx.stroke();
+            octx.strokeStyle='rgba(255,255,255,0.98)'; octx.lineWidth=16; octx.beginPath(); octx.moveTo(trackData[trackData.length-2].x, trackData[trackData.length-2].y); octx.lineTo(nx,ny); octx.stroke();
+            octx.strokeStyle='#00A0FF'; octx.lineWidth=10; octx.beginPath(); octx.moveTo(trackData[trackData.length-2].x, trackData[trackData.length-2].y); octx.lineTo(nx,ny); octx.stroke();
           }
-          octx.fillStyle='#fff'; octx.beginPath(); octx.arc(nx,ny,7,0,Math.PI*2); octx.fill();
-          octx.fillStyle='#00A0FF'; octx.beginPath(); octx.arc(nx,ny,4,0,Math.PI*2); octx.fill();
+          octx.fillStyle='#fff'; octx.beginPath(); octx.arc(nx,ny,11,0,Math.PI*2); octx.fill();
+          octx.fillStyle='#00A0FF'; octx.beginPath(); octx.arc(nx,ny,7,0,Math.PI*2); octx.fill();
         }
       }
     } else { missed++; if(missed===8 && last && trailOn){ drawLostMarker(last.x, last.y); } }
@@ -335,13 +369,42 @@ async function autoTrack(){
     document.getElementById('results').innerHTML='<div class="kpi"><b>'+flight.toFixed(2)+'s</b><span>Movement</span></div><div class="kpi"><b>'+trackData.length+'</b><span>Points</span></div>';
     document.getElementById('explain').textContent='Height '+document.getElementById('r1').value+' in. '+trackData.length+' points.';
   }
+  else if(current==='hip'){
+    // Rep detection: find up strokes - y goes up (smaller y) then down
+    var reps=[]; var lastY=trackData[0].y, dir=0, startIdx=0, startY=trackData[0].y, startT=trackData[0].time;
+    for(var ri=1; ri<trackData.length; ri++){
+      var dy2 = trackData[ri].y - trackData[ri-1].y;
+      var nd = dy2 < -0.5 ? -1 : (dy2 > 0.5 ? 1 : dir);
+      if(dir===-1 && nd===1){
+        // top reached, now going down - end of up stroke is previous point
+        var topY = trackData[ri-1].y, topT = trackData[ri-1].time;
+        var distPx = Math.abs(startY - topY);
+        var diamIn = parseFloat(document.getElementById('r1').value)||17.7;
+        var pxv2 = parseFloat(document.getElementById('objPx').value)||60;
+        var distFt = distPx * (diamIn/pxv2) / 12;
+        var upTime = Math.max(topT - startT, 0.05);
+        var ftPerSec = distFt/upTime;
+        var mPerSec = ftPerSec * 0.3048;
+        if(distPx>20 && mPerSec>0.1 && mPerSec<3){ reps.push(mPerSec); }
+        startY = topY; startT = topT;
+      }
+      if(nd!==0) dir=nd;
+      if(dir===1 && reps.length>=0){ /* waiting for bottom */ if(dy2>0.5){ startY = trackData[ri].y; startT = trackData[ri].time; } }
+    }
+    var want = parseInt(document.getElementById('r2').value)||6;
+    reps = reps.slice(0, want);
+    var avg = reps.length ? reps.reduce(function(a,b){return a+b;},0)/reps.length : 0;
+    var peak = reps.length ? Math.max.apply(null, reps) : 0;
+    document.getElementById('results').innerHTML='<div class="kpi"><b>'+avg.toFixed(2)+' m/s</b><span>Avg Bar Speed</span></div><div class="kpi"><b>'+peak.toFixed(2)+' m/s</b><span>Peak Rep</span></div>';
+    document.getElementById('explain').textContent='Hip Thruster: '+reps.length+' reps counted of '+want+'. Avg '+avg.toFixed(2)+' m/s. Peak '+peak.toFixed(2)+' m/s. '+trackData.length+' points.';
+  }
   else if(current==='shuttle'){
     var firstStep = trackData.length>3 ? (trackData[3].time-trackData[0].time) : flight;
     document.getElementById('results').innerHTML='<div class="kpi"><b>'+flight.toFixed(2)+'s</b><span>0-10 yd</span></div><div class="kpi"><b>'+firstStep.toFixed(2)+'s</b><span>First Step</span></div>';
     document.getElementById('explain').textContent='10 yd shuttle. First step = time to first 3 points. '+trackData.length+' points.';
   }
   document.getElementById('trackInfo').textContent='Followed '+followedPct+'% of frames at '+fps+'fps. Trail = path.'; var bp=document.getElementById('batPathNote'); if(current==='swing'){ bp.style.display='block'; bp.textContent='Bat Path = blue trail on video above. That line is your barrel path through the swing - flat / loop / cast shows here.'; } else { bp.style.display='none'; }
-  var bench = {'rot':'Med Ball ref: 11 yr 18-24 mph | HS elite 30-38 | D1 38-46','swing':'Swing ref: 11 yr 45-55 mph | HS elite 68-78 | D1 75-85','leg':'Leg Drive ref: 11 yr 0.35-0.45s | HS 0.25-0.32s | D1 0.20-0.27s','whip':'Whip gap ref: 11 yr 0.08-0.12s | HS 0.05-0.08s | D1 0.04-0.06s','shuttle':'10 yd ref: 11 yr 2.0-2.2s | HS 1.65-1.80s | D1 1.55-1.70s | 5-10-5: 11 yr 5.6-6.2 | HS 4.5-4.9 | D1 4.2-4.5'};
+  var bench = {'rot':'Med Ball ref: 11 yr 18-24 mph | HS elite 30-38 | D1 38-46','swing':'Swing ref: 11 yr 45-55 mph | HS elite 68-78 | D1 75-85','leg':'Leg Drive ref: 11 yr 0.35-0.45s | HS 0.25-0.32s | D1 0.20-0.27s','whip':'Whip gap ref: 11 yr 0.08-0.12s | HS 0.05-0.08s | D1 0.04-0.06s','hip':'Hip Thruster ref: 11 yr 0.4-0.6 m/s | HS 0.6-0.9 | D1 0.8-1.1','shuttle':'10 yd ref: 11 yr 2.0-2.2s | HS 1.65-1.80s | D1 1.55-1.70s | 5-10-5: 11 yr 5.6-6.2 | HS 4.5-4.9 | D1 4.2-4.5'};
   if(bench[current]) document.getElementById('benchNote').textContent = bench[current] + ' - Rough reference, not a cutoff.';
   document.getElementById('progress').textContent='Done. '+trackData.length+' points.'; if(trailOn) redrawTrail(); document.getElementById('trailStatus').textContent='Blue trail = path on video. Red X = where it lost the tape. Trail stays on video for all 4 tests.';
 }
@@ -360,7 +423,7 @@ function openZoomPicker(){
   if(!vid.duration){ alert('Record or upload video first'); return; }
   vid.pause();
   var m = document.getElementById('zoomModal'); m.style.display='flex';
-  zoomScale = 2; document.getElementById('zoomSlider').value = 2;
+  zoomScale = 2; document.getElementById('zoomSlider').value = 2; zoomSyncSeek(); document.getElementById('zoomPlayBtn').textContent='Play';
   drawZoom();
 }
 function closeZoom(){ document.getElementById('zoomModal').style.display='none'; }
@@ -406,6 +469,26 @@ document.getElementById('zoomSlider').addEventListener('input', function(e){ zoo
     zoomPicked={x:vx,y:vy}; drawZoom();
   });
 })();
+
+function zoomPlayPause(){
+  if(vid.paused){ vid.play(); document.getElementById('zoomPlayBtn').textContent='Pause'; }
+  else { vid.pause(); document.getElementById('zoomPlayBtn').textContent='Play'; }
+}
+function zoomStep(d){
+  vid.pause(); document.getElementById('zoomPlayBtn').textContent='Play';
+  var fps = parseFloat(document.getElementById('fpsSel').value)||30;
+  vid.currentTime = Math.max(0, Math.min(vid.duration||0, vid.currentTime + d/fps));
+  setTimeout(drawZoom, 80);
+}
+function zoomSyncSeek(){
+  var s=document.getElementById('zoomSeek');
+  if(vid.duration){ s.value = Math.round(vid.currentTime/vid.duration*100); document.getElementById('zoomTime').textContent = vid.currentTime.toFixed(2)+'s / '+vid.duration.toFixed(2)+'s'; }
+}
+document.getElementById('zoomSeek').addEventListener('input', function(e){
+  if(vid.duration){ vid.pause(); document.getElementById('zoomPlayBtn').textContent='Play'; vid.currentTime = e.target.value/100*vid.duration; setTimeout(drawZoom, 80); }
+});
+vid.addEventListener('timeupdate', function(){ if(document.getElementById('zoomModal').style.display==='flex'){ zoomSyncSeek(); drawZoom(); } });
+
 function confirmZoomPick(){
   if(!zoomPicked){ alert('Tap the tape first in the zoom view.'); return; }
   // Set ballColor from that exact pixel on original video frame
